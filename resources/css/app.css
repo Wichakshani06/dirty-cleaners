@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    /* පසුබිම් රූපය මෙතැනින් එකතු කරන්න */
+    background-image: url('/images/background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    /* පසුබිම කළු පැහැයක් ගැනීමට අවශ්‍ය නම් */
+    background-color: rgba(0, 0, 0, 0.8);
+    background-blend-mode: darken;
+
+    input, textarea, select {
+        color:black !important;
+        background-color: white !important;
+    }
+    @layer base {
+    /* ලේබල් සඳහා සුදු වර්ණය */
+    label {
+        color: white !important;
+    }
+
+    /* ඉන්පුට් බොක්ස් සඳහා කළු අකුරු සහ සුදු පසුබිම */
+    input, textarea {
+        color: black !important;
+        background-color: white !important;
+        border: 1px solid #ccc !important;
+    }
+}
+}
