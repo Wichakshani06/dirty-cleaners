@@ -41,53 +41,55 @@
                 </div>
             @endif
 
-            <!-- Table Container -->
-            <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-xl">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-700/50 text-slate-300 uppercase text-xs font-semibold tracking-wider border-b border-slate-700">
-                            <th class="py-4 px-6">ID</th>
-                            <th class="py-4 px-6">Name</th>
-                            <th class="py-4 px-6">Email</th>
-                            <th class="py-4 px-6">Phone</th>
-                            <th class="py-4 px-6 text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-700/60">
-                        @forelse($customers as $customer)
-                            <tr class="hover:bg-slate-700/30 transition-colors">
-                                <td class="py-4 px-6 font-medium text-slate-400">#{{ $customer->id }}</td>
-                                <td class="py-4 px-6 text-white font-medium">{{ $customer->name }}</td>
-                                <td class="py-4 px-6 text-slate-300">{{ $customer->email }}</td>
-                                <td class="py-4 px-6">
-                                    <span class="bg-slate-700 text-slate-300 px-2.5 py-1 rounded-md text-xs font-mono">
-                                        {{ $customer->phone ?? 'No Phone' }}
-                                    </span>
-                                </td>
-                                <td class="py-4 px-6">
-                                    <div class="flex justify-center items-center gap-3">
-                                        
-                                        <!-- Edit Button (White Text) -->
-                                        <a href="{{ route('customers.edit', $customer->id) }}" 
-                                           class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-md transition-all">
-                                            Edit
-                                        </a>
-<form action="{{ route('customers.destroy', $customer->id) }}" method="POST" onsubmit="return confirm('Are you sure?');">
-    @csrf
-    @method('DELETE')
-    <button type="submit" class="bg-red-600 ...">Delete</button>
-</form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="py-8 text-center text-slate-500">No customers found. Register someone first!</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+  <!-- Table Container -->
+<div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-xl">
+    <table class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-slate-700/50 text-slate-300 uppercase text-xs font-semibold tracking-wider border-b border-slate-700">
+                <th class="py-4 px-6">ID</th>
+                <th class="py-4 px-6">Name</th>
+                <th class="py-4 px-6">Email</th>
+                <th class="py-4 px-6">Phone</th>
+                <th class="py-4 px-6 text-center">Action</th> <!-- මෙතන තීරු 5යි -->
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-700/60">
+            @forelse($customers as $customer)
+                <tr class="border-b border-slate-800/40 text-slate-300 hover:bg-slate-700/20 transition-colors">
+                    <td class="py-4 px-6 font-mono text-slate-400">{{ $customer->id }}</td>
+                    <td class="py-4 px-6 font-bold text-slate-200">{{ $customer->name }}</td>
+                    <td class="py-4 px-6 text-slate-400">{{ $customer->email }}</td>
+                    <td class="py-4 px-6 text-slate-400">{{ $customer->phone }}</td>
+                    <td class="py-4 px-6 text-center"> <!-- මෙතනත් හරියටම 5 වෙනි තීරුව -->
+                        <div class="flex items-center justify-center gap-3">
+                            
+                            <!-- 1. Edit Button -->
+                            <a href="{{ route('customers.edit', $customer->id) }}" class="bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-medium transition-all">
+                                Edit
+                            </a>
+
+                            <!-- 2. Delete Button -->
+                            <form action="{{ route('customers.destroy', $customer->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this customer?');" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="py-8 text-center text-slate-500">
+                        No customers found. Register someone first!
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
 
         </div>
     </div>

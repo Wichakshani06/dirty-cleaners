@@ -15,17 +15,29 @@ class SettingController extends Controller
      */
     public function index()
     {
-        return view('settings.index', ['user' => Auth::user()]);
+        // 💡 IDE Error එක මඟහැරීමට සහ සෙටින්ග්ස් නිවැරදිව පෙන්වීමට User Model එක හරහාම දත්ත ලබා ගැනීම
+        $user = User::find(Auth::id()); 
+
+        // යම් හෙයකින් යූසර් කෙනෙක් ලොග් වී නැත්නම් හෝ දත්ත නැත්නම් current authenticated user ගන්නවා
+        if (!$user) {
+            $user = Auth::user();
+        }
+
+        // View එකට $user variable එක pass කිරීම
+        return view('settings', compact('user'));
     }
 
     /**
-     * පරිශීලකයාගේ Profile දත්ත Update කිරීම
+     * Profile දත්ත සහ Avatar Update කිරීම
      */
     public function updateProfile(Request $request)
     {
-        /** @var User $user */
-        // IDE එකට User Object එක නිවැරදිව හඳුන්වා දීමට ඉහත Comment එක සහ පහත ක්‍රමය භාවිතා කර ඇත
-        $user = Auth::user(); 
+        // 💡 IDE Error එක මඟහැරීමට User Model එක ලෙසම ඩේටා ලබාගන්නවා
+        $user = User::find(Auth::id()); 
+
+        if (!$user) {
+            return redirect()->back()->with('error', 'User not found.');
+        }
 
         // දත්ත පරික්ෂාව (Validation)
         $request->validate([
@@ -51,19 +63,21 @@ class SettingController extends Controller
                 Storage::disk('public')->delete($user->profile_photo_path);
             }
             
-            // අලුත් ෆොටෝ එක storage/profile_photos ෆෝල්ඩර් එකට සේව් කිරීම
+            // ಅලුත් ෆೊಟೋ එක storage/profile_photos ෆෝල්ඩර් එකට සේව් කිරීම
             $path = $request->file('profile_photo')->store('profile_photos', 'public');
             $user->profile_photo_path = $path;
         }
 
-        // ඩේටාබේස් එකට සේව් කිරීම (දැන් මෙතන Error පෙන්වන්නේ නැත)
+        // ඩේටාබේස් එකට සේව් කිරීම
         $user->save();
 
-        return redirect()->route('settings.index')->with('success', 'Profile updated successfully!');
+        return redirect()->back()->with('success', 'Profile updated successfully!');
     }
 
-    
-public function updatePreferences(Request $request)
+    /**
+     * Toggle Preferences (Theme, Notifications) Update කිරීම
+     */
+    public function updatePreferences(Request $request)
     {
         // 💡 IDE Error එක මඟහැරීමට User Model එක ලෙස කෙලින්ම ලබාගන්නවා
         $user = User::find(Auth::id()); 
@@ -71,6 +85,7 @@ public function updatePreferences(Request $request)
         if ($user) {
             // Automated Mail Alerts Toggle
             if ($request->has('notifications')) {
+                // Request එකෙන් එන්නේ Boolean (true/false) එකක් නිසා ඒක 1 හෝ 0 ට හරවනවා
                 $user->notifications = $request->notifications ? 1 : 0; 
             }
 
@@ -79,7 +94,7 @@ public function updatePreferences(Request $request)
                 $user->theme = $request->theme; 
             }
 
-            $user->save(); // දැන් database එකටම සාර්ථකව save වේවි!
+            $user->save(); // ඩේටාබේස් එකටම සාර්ථකව save වේවි!
         }
 
         return response()->json(['success' => true, 'message' => 'Preferences updated successfully!']);

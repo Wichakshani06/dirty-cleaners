@@ -1,164 +1,111 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TechnicianController;
 use App\Http\Controllers\InventoryController;
-use App\Models\Product;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\SettingController;
-use App\Http\Controllers\PaymentController;
+use App\Models\Booking;
+use App\Models\Vehicle;
+use App\Models\Customer;
+use App\Models\Service;
+use App\Models\User;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-//ligin
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
+// Auth වූ පරිශීලකයින් සඳහා පමණි (Logged In Users Only)
+Route::middleware(['auth', 'verified'])->group(function () {
+    
+    // 1. Common Dashboard (සියලුම කාර්ය මණ්ඩලයට සහ කළමනාකරුට)
+    Route::get('/dashboard', function () {
+        // 💡 Database එකෙන් Counts ටික අරන් $data එකට දානවා
+        $data = [
+            'booking' => Booking::count(),
+            'vehicle' => Vehicle::count(),
+            'customer' => Customer::count(),
+            'services' => Service::count(),
+            'revenue'  => 0,
+        ];
+        return view('dashboard', compact('data'));
+    })->name('dashboard');
 
-//register
-Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-Route::post('/register', [RegisteredUserController::class, 'store']);
-
-//dashboard
-Route::get('/dashboard',[DashboardController::class, 'index'])
-->middleware(['auth'])
-->name('dashboard');
-
-
-//profile
-Route::middleware('auth')->group(function () {
+    // 2. Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-// 🔒 සාමාන්‍යයෙන් ලොග් වුන අයට විතරක් ඇතුල් වෙන්න දෙන සාමාන්‍ය ගෲප් එක
-Route::middleware(['auth'])->group(function () {
 
-    // 🟢 Customers Routes ටික මෙහෙම නිකන්ම තියන්න (මොකද අපි ආරක්ෂාව Controller එකට දැම්මා)
-    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::get('/customers/create', [CustomerController::class, 'create'])->name('customers.create');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-    Route::get('/customers/{id}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
-    Route::put('/customers/{id}', [CustomerController::class, 'update'])->name('customers.update');
-    Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+    // =======================================================================
+    // ROLE-BASED ACCESS CONTROL (RBAC) - PERMISSION SECURED ROUTES
+    // =======================================================================
 
-});
-    // Vehicles පේජ් එකත් Manager/Assistant ට විතරක් නම් ඒකත් මෙතනම තියන්න:
-    Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
+    // 🔒 1. Assistant Permissions (Customers, Vehicles, Bookings, Services)
+    Route::middleware(['can:access-assistant-pages'])->group(function () {
+        Route::resource('customers', CustomerController::class);
+        Route::resource('vehicles', VehicleController::class);
+        Route::resource('bookings', BookingController::class);
+        Route::resource('services', ServiceController::class);
+    });
 
-// Vehicle Routes
-Route::resource('vehicles', VehicleController::class);
+    // 🔒 2. Cashier Permissions (Payments, Reports)
+    Route::middleware(['can:access-cashier-pages'])->group(function () {
+        Route::resource('payments', PaymentController::class);
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    });
 
-Route::get('/bookings/success', [BookingController::class, 'success'])->name('bookings.success');
-Route::get('/bookings/checkout', [BookingController::class, 'checkout'])->name('bookings.checkout');
+    // 🔒 3. Technician Permissions (View Bookings, Update Service Status)
+    Route::middleware(['can:access-technician-pages'])->group(function () {
+        Route::get('/technician/bookings', [TechnicianController::class, 'viewBookings'])->name('technician.bookings');
+        Route::post('/technician/bookings/{id}/status', [TechnicianController::class, 'updateStatus'])->name('technician.updateStatus');
+        Route::resource('technicians', TechnicianController::class)->except(['index', 'show']);
+    });
 
-// ප්‍රධාන Resource Route එක (මැද තිබුණු පරණ double resource routes සහ index/create routes අයින් කර ඇත)
-Route::resource('bookings', BookingController::class);
+    // 🔒 4. Customer Permissions (Book Service, View Status, Payment History)
+    Route::middleware(['can:access-customer-pages'])->group(function () {
+        Route::get('/customer/book', [BookingController::class, 'customerCreateBooking'])->name('customer.book.create');
+        Route::post('/customer/book', [BookingController::class, 'customerStoreBooking'])->name('customer.book.store');
+        Route::get('/customer/booking-status', [BookingController::class, 'customerBookingStatus'])->name('customer.booking.status');
+        Route::get('/customer/payment-history', [PaymentController::class, 'customerPaymentHistory'])->name('customer.payments.history');
+    });
 
-Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
-Route::resource('services', ServiceController::class)->except(['index']);
+    // 🔒 5. Manager ONLY & Extra Staff Routes (Technicians list & Inventory)
+    Route::resource('technicians', TechnicianController::class);
+    Route::resource('inventory', InventoryController::class);
 
-// 1. ප්‍රධාන ලැයිස්තුව (Index)
-Route::get('/technicians', [TechnicianController::class, 'index'])->name('technicians.index');
+  // 💡 Users ලිස්ට් එක පෙන්වන ප්‍රධාන පේජ් එක
+    Route::get('/users', function () {
+        $users = User::all(); 
+        return view('users', compact('users'));
+    })->name('users.index');
 
-// 2. අලුත් කෙනෙක් ඇතුළත් කරන පිටුව (Create)
-Route::get('/technicians/create', [TechnicianController::class, 'create'])->name('technicians.create');
+    // 💡 Delete, Edit වගේ වැඩ ඔක්කොම ටික (users.destroy, users.update) කරගන්න Resource Route එක
+    // (ඔයා ළඟ UserController එකක් තියෙන නිසා මේක දාන්න)
+    Route::resource('users', App\Http\Controllers\UserController::class)->except(['index']);
 
-// 3. දත්ත Save කරන එක (Store)
-Route::post('/technicians', [TechnicianController::class, 'store'])->name('technicians.store');
+    Route::get('/settings', function () {
+        return view('settings');
+    })->name('settings.index');
+    // Preferences update කරන්න අදාළ Route එක
+Route::put('/settings/preferences', [App\Http\Controllers\SettingsController::class, 'updatePreferences'])->name('settings.preferences.update');
 
-// 4. (⚠️ මේවා නැති නිසයි Error එක ආවේ) Edit සහ Show Routes
-Route::get('/technicians/{id}', [TechnicianController::class, 'show'])->name('technicians.show');
-Route::get('/technicians/{id}/edit', [TechnicianController::class, 'edit'])->name('technicians.edit');
-Route::put('/technicians/{id}', [TechnicianController::class, 'update'])->name('technicians.update');
+// කලින් කෝඩ් එකේ තිබ්බ Rating Submit කරන Route එක (ඕන නම් මේකත් දාගන්න)
+Route::post('/settings/rate', [App\Http\Controllers\SettingsController::class, 'submitRating'])->name('settings.rate');
+// Profile එක Update කරන්න අදාළ Route එක
+Route::put('/settings/profile', [App\Http\Controllers\SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+Route::put('/settings/preferences', [App\Http\Controllers\SettingController::class, 'updatePreferences'])->name('settings.preferences.update');
+}); // <-- 💡 මෙතනින් Middleware Group එක අවසන් වෙනවා!
 
-// 5. අයින් කිරීම (Delete)
-Route::delete('/technicians/{id}', [TechnicianController::class, 'destroy'])->name('technicians.destroy');
-
-
-// 5. Inventory Routes
-Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
-Route::get('/inventory/create', [InventoryController::class, 'create'])->name('inventory.create');
-Route::post('/inventory', [InventoryController::class, 'store'])->name('inventory.store');
-Route::get('/inventory/{id}/edit', [InventoryController::class, 'edit'])->name('inventory.edit');
-Route::put('/inventory/{id}', [InventoryController::class, 'update'])->name('inventory.update');
-Route::delete('/inventory/{id}', [InventoryController::class, 'destroy'])->name('inventory.destroy');
-
-
-// 💡 සටහන: ඔයාගේ Booking හෝ Job card Models තියෙනවා නම් ඒවා උඩින් import කරගන්න (उदा: use App\Models\Booking;)
-Route::get('/reports', function () {
-    // 1. Inventory / Stock Calculations (Auto-Update)
-    $totalStockValue = Product::sum(DB::raw('price * quantity'));
-    $totalProductTypes = Product::count();
-    $criticalAlertsCount = Product::where('quantity', '<=', 5)->count();
-    $fastMovingProducts = Product::orderBy('quantity', 'desc')->take(5)->get();
-    $lowStockProducts = Product::where('quantity', '<=', 5)->get();
-
-    // 2. Real-time Service Status (ඔයාගේ Bookings/Jobs Table එකෙන් Auto-Update වෙන්න)
-    // ⚠️ 'status' සහ 'pending', 'ongoing', 'completed' කියන වචන ඔයා DB එකේ දාපු ඒවාට අනුව වෙනස් කරගන්න.
-    $pendingServices   = DB::table('bookings')->where('status', 'pending')->count();
-    $ongoingServices   = DB::table('bookings')->where('status', 'ongoing')->count();
-    $completedServices = DB::table('bookings')->where('status', 'completed')->count();
-
-    // 3. Real-time Payment & Revenue Reports (ඔයාගේ Payments Table එකෙන් Auto-Update වෙන්න)
-    // ⚠️ 'payments' table එකේ මුළු එකතුව සහ ලැබෙන්න තියෙන දේවල් මෙතනින් හැදේ.
-    $totalEarnings   = DB::table('payments')->where('status', 'paid')->sum('amount'); 
-    $pendingPayments = DB::table('payments')->where('status', 'pending')->sum('amount');
-
-    // 4. Recent Service Reports Table එකට දත්ත ලබාගැනීම
-    $recentServices = DB::table('bookings')
-                        ->orderBy('created_at', 'desc')
-                        ->take(5)
-                        ->get();
-
-    return view('reports.index', compact(
-        'totalStockValue', 'totalProductTypes', 'criticalAlertsCount', 
-        'fastMovingProducts', 'lowStockProducts',
-        'pendingServices', 'ongoingServices', 'completedServices',
-        'totalEarnings', 'pendingPayments', 'recentServices'
-    ));
-})->name('reports.index');
-// 1. කලින්ම specific route එක දාන්න
-Route::get('/bookings/checkout', [BookingController::class, 'checkout'])->name('bookings.checkout');
-
-// 2. ඉන්පසුව wildcard හෝ resource route එක දාන්න
-Route::resource('bookings', BookingController::class); 
-
-// Staff Users Management Routes
-Route::get('/users', [UserController::class, 'index'])->name('users.index');
-Route::post('/users', [UserController::class, 'store'])->name('users.store');
-Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
-Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
-
-
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-    Route::put('/settings/preferences', [SettingController::class, 'updatePreferences'])->name('settings.preferences.update');
-    Route::put('/settings/profile', [SettingController::class, 'updateProfile'])->name('settings.profile.update');
-});
-
-
-// Payment පිටුව බැලීමට (Cashier & Customer දෙන්නටම)
-Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-
-// Online Payment එකක් කරන්න
-Route::post('/payments/online/{booking}', [PaymentController::class, 'processOnlinePayment'])->name('payments.online');
-Route::get('/api/payments-data', function() {
-    return response()->json([
-        'totalEarnings' => \App\Models\Payment::where('status', 'completed')->sum('amount'),
-        'payments' => \App\Models\Payment::with('booking.user')->latest()->get()
-    ]);
-});
-
-    require __DIR__ . '/auth.php';
+// 🔐 Authentication Routes (Breeze/Jetstream එකෙන් එන Login/Register Routes)
+require __DIR__.'/auth.php';

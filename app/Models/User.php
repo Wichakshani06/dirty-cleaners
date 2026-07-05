@@ -8,16 +8,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+ use HasFactory, Notifiable;
  protected $fillable = [
     'name',
     'email',
@@ -49,4 +43,25 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    // app/Models/User.php ඇතුළත දාන්න
+
+public function isManager() {
+    return $this->role === 'Manager';
+}
+
+public function isAssistant() {
+    return $this->role === 'Assistant';
+}
+
+public function isCashier() {
+    return $this->role === 'Cashier';
+}
+
+public function isTechnician() {
+    return $this->role === 'Technician';
+}
+
+public function isCustomer() {
+    return $this->role === 'Customer';
+}
 }

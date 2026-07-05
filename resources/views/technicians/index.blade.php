@@ -1,234 +1,154 @@
 <x-app-layout>
-<!-- Bootstrap 5, FontAwesome සහ Google Fonts පිටුව ඇතුළටම ලෝඩ් කිරීම (CSS ප්‍රශ්න ඔක්කොම ඉවරයි) -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icon වලට විතරක් FontAwesome ලින්ක් එක (මේකෙන් Sidebar එක කැඩෙන්නේ නැහැ) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-<style>
-    /* මුළු පිටුවේම පෙනුම සුපිරියටම වෙනස් කරන Custom Styles */
-    .dashboard-body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #f4f6f9 !important;
-        min-height: 100vh;
-        color: #2d3748;
-    }
-    .main-card {
-        border: none;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-        background-color: #ffffff !important;
-    }
-    .header-panel {
-        background-color: #ffffff !important;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    }
-    .table th {
-        font-weight: 600;
-        text-transform: uppercase;
-        font-size: 12px;
-        letter-spacing: 0.5px;
-        background-color: #f8fafc !important;
-        color: #64748b !important;
-        padding: 16px;
-    }
-    .table td {
-        padding: 16px;
-        vertical-align: middle;
-        color: #334155 !important;
-    }
-    .badge-skill {
-        background-color: #e0f2fe !important;
-        color: #0369a1 !important;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 13px;
-    }
-    .badge-status {
-        background-color: #dcfce7 !important;
-        color: #15803d !important;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 13px;
-    }
-    .btn-add-new {
-        background-color: #0d6efd !important;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 10px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    .btn-add-new:hover {
-        background-color: #0b5ed7 !important;
-        transform: translateY(-2px);
-    }
-    .search-input {
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        padding: 10px 16px;
-        max-width: 300px;
-    }
-</style>
-
-<div class="dashboard-body py-4 px-4">
-    
-    <!-- Top Header Panel -->
-    <div class="header-panel d-flex justify-content-between align-items-center p-4 mb-4">
-        <div>
-            <h4 class="fw-bold mb-1 text-dark">
-                <i class="fa-solid fa-user-gear text-primary me-2"></i>Technicians Management
-            </h4>
-            <p class="text-muted small mb-0">Manage all workshop technicians and monitor workforce performance.</p>
-        </div>
-        <!-- Error එන්නේ නැති වෙන්න සරලව ලින්ක් එක හැදුවා 👇 -->
-        <a href="{{ route('technicians.create') }}" class="btn btn-primary btn-add-new shadow-sm text-white text-decoration-none">
-            <i class="fa-solid fa-plus me-2"></i>Add Technician
-        </a>
-    </div>
-
-    <!-- Live Data Analytics Mini Widgets -->
-    <div class="row mb-4 g-3">
-        <div class="col-md-4">
-            <div class="card main-card p-3 d-flex flex-row align-items-center">
-                <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-3 me-3">
-                    <i class="fa-solid fa-users fa-xl"></i>
-                </div>
+    <div class="min-h-screen py-12 bg-slate-950 text-slate-100">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
+            
+            <!-- 1. Top Header Panel (ප්‍රධාන මාතෘකාව) -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg gap-4">
                 <div>
-                    <span class="text-muted small d-block">Total Technicians</span>
-                    <h4 class="fw-bold mb-0 text-dark">{{ isset($technicians) ? $technicians->count() : 0 }}</h4>
+                    <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-blue-500"></i> Technicians Management
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">Manage all workshop technicians and monitor workforce performance.</p>
+                </div>
+                <a href="{{ route('technicians.create') }}" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-xl text-sm font-bold transition-all duration-200 shadow-lg no-underline flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Add Technician
+                </a>
+            </div>
+
+            <!-- 2. Live Data Analytics Mini Widgets (කුඩා කාඩ් පුවරු 3) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- කාඩ් 1 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex items-center">
+                    <div class="p-3.5 bg-blue-500/10 text-blue-400 rounded-xl mr-4">
+                        <i class="fa-solid fa-users text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Technicians</span>
+                        <h3 class="text-2xl font-black text-white mt-1">{{ isset($technicians) ? $technicians->count() : 0 }}</h3>
+                    </div>
+                </div>
+                <!-- කාඩ් 2 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex items-center">
+                    <div class="p-3.5 bg-amber-500/10 text-amber-400 rounded-xl mr-4">
+                        <i class="fa-solid fa-wrench text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Specializations</span>
+                        <h3 class="text-2xl font-black text-amber-400 mt-1">Active Staff</h3>
+                    </div>
+                </div>
+                <!-- කාඩ් 3 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex items-center">
+                    <div class="p-3.5 bg-emerald-500/10 text-emerald-400 rounded-xl mr-4">
+                        <i class="fa-solid fa-circle-check text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Availability Status</span>
+                        <h3 class="text-2xl font-black text-emerald-400 mt-1">Ready</h3>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card main-card p-3 d-flex flex-row align-items-center">
-                <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-3 me-3">
-                    <i class="fa-solid fa-wrench fa-xl"></i>
+
+            <!-- 3. Main Table Card Section (ප්‍රධාන දත්ත වගුව) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h3 class="text-lg font-bold text-white tracking-wide">Technician Directory</h3>
+                    <input type="text" class="bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-2.5 text-sm w-full sm:w-72 outline-none focus:ring-2 focus:ring-blue-500 placeholder-slate-500 transition" placeholder="Search Technician...">
                 </div>
-                <div>
-                    <span class="text-muted small d-block">Specializations</span>
-                    <h4 class="fw-bold mb-0 text-dark">Active</h4>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card main-card p-3 d-flex flex-row align-items-center">
-                <div class="p-3 bg-success bg-opacity-10 text-success rounded-3 me-3">
-                    <i class="fa-solid fa-circle-check fa-xl"></i>
-                </div>
-                <div>
-                    <span class="text-muted small d-block">Available Staff</span>
-                    <h4 class="fw-bold mb-0 text-dark">Ready</h4>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Main Table Card Section -->
-    <div class="card main-card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="fw-bold text-dark mb-0">Technician Directory</h5>
-            <input type="text" class="form-control search-input" placeholder="Search Technician...">
-        </div>
-
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th>Profile</th>
-                        <th>Name & ID</th>
-                        <th>Email Address</th>
-                        <th>Contact No</th>
-                        <th>Specialization</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if(isset($technicians) && $technicians->count() > 0)
-                        @foreach($technicians as $tech)
-                            <tr class="border-bottom">
-                                <!-- Profile Photo -->
-                                <td>
-                                    @if($tech->profile_photo)
-                                        <img src="{{ asset('storage/' . $tech->profile_photo) }}" alt="Avatar" class="rounded-circle border" style="width: 45px; height: 45px; object-fit: cover;">
-                                    @else
-                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($tech->name) }}&background=0d6efd&color=fff&size=45" alt="Avatar" class="rounded-circle" style="width: 45px; height: 45px;">
-                                    @endif
-                                </td>
-                                
-                                <!-- Name & ID -->
-                                <td>
-                                    <div class="fw-bold text-dark" style="font-size: 15px;">{{ $tech->name }}</div>
-                                    <span class="text-muted font-monospace" style="font-size: 11px;">TECH-00{{ $tech->technician_id }}</span>
-                                </td>
-                                
-                                <!-- Email -->
-                                <td class="text-muted">{{ $tech->email }}</td>
-                                
-                                <!-- Contact -->
-                                <td class="fw-medium text-dark">{{ $tech->contact }}</td>
-                                
-                                <!-- Specialization Badge -->
-                                <td>
-                                    <span class="badge-skill">
-                                        {{ $tech->specialization }}
-                                    </span>
-                                </td>
-
-                                <!-- Status Badge -->
-                                <td>
-                                    <span class="badge-status">
-                                        <i class="fa-solid fa-circle fa-2xs me-1"></i> Available
-                                    </span>
-                                </td>
-                                <!-- Action Buttons Column (Show, Edit, Delete තුනම modern විදිහට) 👇 -->
-                        <td class="text-end">
-                            <div class="d-flex justify-content-end gap-2">
-                                <!-- 👁️ View/Show Button -->
-                                <a href="{{ route('technicians.show', $tech->technician_id) }}" class="btn btn-sm btn-light text-info border" title="View Profile" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-eye"></i>
-                                </a>
-
-                                <!-- 📝 Edit Button -->
-                                <a href="{{ route('technicians.edit', $tech->technician_id) }}" class="btn btn-sm btn-light text-warning border" title="Edit Details" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                    <i class="fa-solid fa-pen"></i>
-                                </a>
-
-                                <!-- 🗑️ Delete Button -->
-                                <form action="{{ route('technicians.destroy', $tech->technician_id) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this technician?');" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-light text-danger border" title="Delete" style="border-radius: 8px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                                
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-800/50 text-slate-400 uppercase text-xs font-semibold tracking-wider border-b border-slate-800">
+                                <th class="p-4">Profile</th>
+                                <th class="p-4">Name & ID</th>
+                                <th class="p-4">Email Address</th>
+                                <th class="p-4">Contact No</th>
+                                <th class="p-4">Specialization</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4 text-center">Actions</th>
                             </tr>
-                        @endforeach
-                    @else
-                        <!-- තාම ඩේටා නැතිනම් පෙනෙන ලස්සන Empty Layout එක -->
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <div class="mb-3">
-                                    <i class="fa-solid fa-users-slash fa-3x text-secondary bg-light p-3 rounded-circle"></i>
-                                </div>
-                                <h6 class="fw-bold text-secondary">No Technicians Registered Yet</h6>
-                                <p class="text-muted small">Click the "Add Technician" button above to onboard your staff.</p>
-                            </td>
-                        </tr>
-                    @endif
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-sm">
+                            @if(isset($technicians) && $technicians->count() > 0)
+                                @foreach($technicians as $tech)
+                                    <tr class="text-slate-300 hover:bg-slate-800/30 transition-colors">
+                                        
+                                        <!-- Profile Photo (පින්තූරය පෙනෙන කොටස) -->
+                                        <td class="p-4">
+                                            @if($tech->profile_photo)
+                                                <img src="{{ asset('storage/' . $tech->profile_photo) }}" alt="Avatar" class="rounded-full border-2 border-slate-700 w-11 h-11 object-cover shadow">
+                                            @else
+                                                <img src="https://ui-avatars.com/api/?name={{ urlencode($tech->name) }}&background=1e3a8a&color=fff&size=45" alt="Avatar" class="rounded-full w-11 h-11 shadow">
+                                            @endif
+                                        </td>
+                                        
+                                        <!-- Name & ID -->
+                                        <td class="p-4">
+                                            <div class="font-bold text-white text-base">{{ $tech->name }}</div>
+                                            <span class="text-blue-400 font-mono text-xs">TECH-00{{ $tech->technician_id }}</span>
+                                        </td>
+                                        
+                                        <!-- Email -->
+                                        <td class="p-4 text-slate-400 font-medium">{{ $tech->email }}</td>
+                                        
+                                        <!-- Contact -->
+                                        <td class="p-4 text-slate-300 font-semibold">{{ $tech->contact }}</td>
+                                        
+                                        <!-- Specialization Badge (ලස්සන පාට නිල් බැජ් එකක්) -->
+                                        <td class="p-4">
+                                            <span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-lg text-xs font-bold tracking-wide">
+                                                {{ $tech->specialization }}
+                                            </span>
+                                        </td>
+
+                                        <!-- Status Badge (ලස්සන පාට කොළ බැජ් එකක්) -->
+                                        <td class="p-4">
+                                            <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-lg text-xs font-bold tracking-wide inline-flex items-center gap-1.5">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Available
+                                            </span>
+                                        </td>
+                                        
+                                        <!-- Action Buttons (Modern Icons) -->
+                                        <td class="p-4 text-center">
+                                            <div class="flex items-center justify-center gap-3">
+                                                <a href="{{ route('technicians.show', $tech->technician_id) }}" class="text-slate-400 hover:text-blue-400 transition text-lg" title="View Profile">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+
+                                                <a href="{{ route('technicians.edit', $tech->technician_id) }}" class="text-slate-400 hover:text-amber-400 transition text-lg" title="Edit Details">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </a>
+
+                                                <form action="{{ route('technicians.destroy', $tech->technician_id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this technician?');" class="inline">
+                                                    @csrf @method('DELETE')
+                                                    <button type="submit" class="text-slate-400 hover:text-red-400 transition text-lg cursor-pointer" title="Delete">
+                                                        <i class="fa-solid fa-trash-can"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @else
+                                <!-- ඩේටා නැතිවිට පෙන්වන පිරිසිදු කොටස -->
+                                <tr>
+                                    <td colspan="7" class="text-center py-12 text-slate-500 font-medium">
+                                        <div class="flex flex-col items-center justify-center space-y-2">
+                                            <i class="fa-solidxl fa-users-slash text-slate-700 text-3xl"></i>
+                                            <span>No Technicians Registered Yet.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
-
-</div>
-
-<!-- Bootstrap JS (පිටුව ඇතුළටම ලෝඩ් කර ඇත) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </x-app-layout>

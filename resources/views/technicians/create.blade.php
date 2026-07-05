@@ -1,160 +1,95 @@
 <x-app-layout>
-<!-- Bootstrap 5, FontAwesome සහ Google Fonts පිටුව ඇතුළටම ලෝඩ් කිරීම (CSS අවුල් ඔක්කොම ඉවරයි) -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icon වලට විතරක් FontAwesome (Sidebar එකට බලපෑමක් නැත) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
-<style>
-    /* Premium Dashboard Custom Styles */
-    .dashboard-body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #f4f6f9 !important;
-        min-height: 100vh;
-        color: #2d3748;
-    }
-    .header-panel {
-        background-color: #ffffff !important;
-        border-radius: 16px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    }
-    .form-card {
-        border: none;
-        border-radius: 16px;
-        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
-        background-color: #ffffff !important;
-        max-width: 650px;
-    }
-    .form-label {
-        font-weight: 600;
-        color: #475569;
-        font-size: 13px;
-        margin-bottom: 6px;
-    }
-    .form-control, .form-select {
-        border-radius: 10px;
-        border: 1px solid #cbd5e1;
-        padding: 10px 14px;
-        font-size: 14px;
-        color: #334155;
-        transition: all 0.2s ease;
-    }
-    .form-control:focus, .form-select:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
-    }
-    .btn-submit {
-        background-color: #198754 !important;
-        color: white !important;
-        border: none;
-        padding: 10px 24px;
-        border-radius: 10px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    .btn-submit:hover {
-        background-color: #157347 !important;
-        transform: translateY(-1px);
-    }
-    .btn-cancel {
-        border-radius: 10px;
-        padding: 10px 20px;
-        font-weight: 600;
-    }
-    .input-group-text {
-        background-color: #f8fafc;
-        border-color: #cbd5e1;
-        border-top-left-radius: 10px;
-        border-bottom-left-radius: 10px;
-        color: #64748b;
-    }
-    .form-control-with-icon {
-        border-top-left-radius: 0 !important;
-        border-bottom-left-radius: 0 !important;
-    }
-</style>
+    <div class="min-h-screen py-12 bg-slate-950 text-slate-100">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            
+            <!-- 1. Top Header Component -->
+            <div class="flex justify-between items-center bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-lg">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-blue-500"></i> Register New Expert
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Add a new technician to your workshop roster.</p>
+                </div>
+                <a href="{{ route('technicians.index') }}" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl border border-slate-700 transition no-underline flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Roster
+                </a>
+            </div>
 
-<div class="dashboard-body py-4 px-4">
-    
-    <!-- Top Header Panel -->
-    <div class="header-panel d-flex justify-content-between align-items-center p-4 mb-4">
-        <div>
-            <h4 class="fw-bold mb-1 text-dark">
-                <i class="fa-solid fa-user-plus text-success me-2"></i>Register New Expert
-            </h4>
-            <p class="text-muted small mb-0">Add a new technician to your workshop roster.</p>
+            <!-- 2. Colorful Modern Form Layout -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+                <form action="{{ route('technicians.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+                    @csrf
+
+                    <!-- Grid එකක් දාලා Inputs ටික ලස්සනට පෙළගැස්වීම -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Full Name -->
+                        <div class="md:col-span-2">
+                            <label class="block mb-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Full Name</label>
+                            <input type="text" name="name" placeholder="e.g., Sunil Perera" 
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-blue-500 transition placeholder-slate-600" required>
+                        </div>
+
+                        <!-- Contact Number -->
+                        <div>
+                            <label class="block mb-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Contact Number</label>
+                            <input type="text" name="contact" placeholder="e.g., 0771234567" 
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-blue-500 transition placeholder-slate-600" required>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div>
+                            <label class="block mb-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Email Address</label>
+                            <input type="email" name="email" placeholder="e.g., sunil@dirtycleaners.com" 
+                                   class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-blue-500 transition placeholder-slate-600" required>
+                        </div>
+
+                        <!-- Expertise / Specialization -->
+                        <div>
+                            <label class="block mb-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Expertise / Specialization</label>
+                            <select name="specialization" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer" required>
+                                <option value="">-- Select Skill --</option>
+                                <option value="Auto Electrician">Auto Electrician</option>
+                                <option value="Hybrid Expert">Hybrid Expert</option>
+                                <option value="Mechanical Engineer">Mechanical Engineer</option>
+                                <option value="Detailing Specialist">Detailing Specialist</option>
+                                <option value="Tire & Alignment Tech">Tire & Alignment Tech</option>
+                            </select>
+                        </div>
+
+                        <!-- Profile Picture Attachment -->
+                        <div>
+                            <label class="block mb-1.5 text-xs font-bold text-slate-400 uppercase tracking-wider">Profile Picture (Photo Attachment)</label>
+                            <div class="flex items-center justify-center w-full">
+                                <label class="flex flex-col items-center justify-center w-full h-12 bg-slate-800 border border-slate-700 hover:bg-slate-750 rounded-xl cursor-pointer transition px-4">
+                                    <div class="flex items-center space-x-2 text-slate-400">
+                                        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                                        <span class="text-xs font-semibold">Choose image file...</span>
+                                    </div>
+                                    <input type="file" name="profile_photo" class="hidden" accept="image/*" />
+                                </label>
+                            </div>
+                            <span class="text-[10px] text-slate-500 mt-1 block">Supports JPG, PNG formats up to 5MB.</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end gap-4 border-t border-slate-800 pt-6 mt-6">
+                        <a href="{{ route('technicians.index') }}" class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white bg-slate-800/50 hover:bg-slate-800 transition no-underline">
+                            Cancel
+                        </a>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-3 rounded-xl text-sm shadow-lg transition duration-200 cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Register Crew
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
         </div>
-        <a href="{{ route('technicians.index') }}" class="btn btn-sm btn-outline-secondary btn-cancel text-decoration-none">
-            <i class="fa-solid fa-arrow-left me-1"></i> Back to Roster
-        </a>
     </div>
-
-    <!-- Main Form Card Section -->
-    <div class="card form-card p-4 mx-auto mt-2">
-        <form action="{{ route('technicians.store') }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            
-            <!-- Full Name -->
-            <div class="mb-3">
-                <label class="form-label">Full Name</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" name="name" class="form-control form-control-with-icon" placeholder="e.g., Sunil Perera" required>
-                </div>
-            </div>
-
-            <!-- Contact Number -->
-            <div class="mb-3">
-                <label class="form-label">Contact Number</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
-                    <input type="text" name="phone" class="form-control form-control-with-icon" placeholder="e.g., 0771234567" required>
-                </div>
-            </div>
-
-            <!-- Email Address -->
-            <div class="mb-3">
-                <label class="form-label">Email Address</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
-                    <input type="email" name="email" class="form-control form-control-with-icon" placeholder="e.g., sunil@dirtycleaners.com" required>
-                </div>
-            </div>
-
-            <!-- Specialization Dropdown -->
-            <div class="mb-3">
-                <label class="form-label">Expertise / Specialization</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-wrench"></i></span>
-                    <select name="specialization" class="form-select form-control-with-icon" required>
-                        <option value="">-- Select Skill --</option>
-                        <option value="Mechanical Expert">Mechanical Expert</option>
-                        <option value="Electrical Specialist">Electrical Specialist</option>
-                        <option value="Hybrid Technician">Hybrid Technician</option>
-                        <option value="A/C & Cooling Repairer">A/C & Cooling Repairer</option>
-                        <option value="Body & Painting Artist">Body & Painting Artist</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Profile Picture -->
-            <div class="mb-4">
-                <label class="form-label">Profile Picture (Photo Attachment)</label>
-                <input type="file" name="profile_photo" class="form-control" accept="image/*">
-                <div class="form-text text-muted" style="font-size: 11px;">Supports JPG, PNG formats up to 5MB.</div>
-            </div>
-            
-            <!-- Action Buttons -->
-            <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
-                <a href="{{ route('technicians.index') }}" class="btn btn-light btn-cancel border text-decoration-none">Cancel</a>
-                <button type="submit" class="btn btn-success btn-submit">
-                    <i class="fa-solid fa-circle-check me-1"></i> Register Crew
-                </button>
-            </div>
-        </form>
-    </div>
-
-</div>
-
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </x-app-layout>
